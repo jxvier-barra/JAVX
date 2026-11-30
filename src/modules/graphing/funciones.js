@@ -1,6 +1,8 @@
 import nerdamer from 'nerdamer';
 
 const LONGITUD_MAXIMA = 500;
+const VARIABLE_GRAFICA = 'x';
+const PUNTO_SONDA = 0.5;
 const PERMITIDOS = /^[A-Za-z0-9\s+\-*/^(),._!]+$/;
 const PROHIBIDAS = [
   'eval(',
@@ -86,12 +88,37 @@ function convertirX(valor) {
   throw new Error('El valor de x debe ser un número finito.');
 }
 
-function calcularValor(compilada, x) {
+function validarVariables(compilada) {
+  const ajenas = compilada
+    .variables()
+    .filter((nombre) => nombre !== VARIABLE_GRAFICA);
+
+  if (ajenas.length > 0) {
+    throw new Error(
+      'La expresión solo puede usar la variable x. Nombres no admitidos: ' +
+        ajenas.join(', ') +
+        '.',
+    );
+  }
+}
+
+function crearEvaluador(compilada) {
+  try {
+    const compiladaJS = nerdamer.buildFunction(compilada, [VARIABLE_GRAFICA]);
+    compiladaJS(PUNTO_SONDA);
+    return (x) => compiladaJS(x);
+  } catch (error) {
+    return (x) =>
+      Number(compilada.evaluate({ [VARIABLE_GRAFICA]: x }).valueOf());
+  }
+}
+
+function calcularValor(evaluador, x) {
   const numeroX = convertirX(x);
 
   let valor;
   try {
-    valor = compilada.evaluate({ x: numeroX });
+    valor = evaluador(numeroX);
   } catch (error) {
     throw new Error(errorLegible(error));
   }
@@ -113,9 +140,12 @@ export function crearFuncion(expresion) {
     throw new Error(errorLegible(error));
   }
 
+  validarVariables(compilada);
+  const evaluador = crearEvaluador(compilada);
+
   const funcion = (x) => {
     try {
-      return calcularValor(compilada, x);
+      return calcularValor(evaluador, x);
     } catch (error) {
       return Number.NaN;
     }
@@ -124,7 +154,7 @@ export function crearFuncion(expresion) {
   funcion.expresion = texto;
   funcion.evaluar = (x) => ({
     x: Number(x),
-    y: calcularValor(compilada, x),
+    y: calcularValor(evaluador, x),
   });
 
   return funcion;
