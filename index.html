@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#2563EB" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+    <title>Calculadora Pro</title>
+  </head>
+  <body>
+    <header class="panel">
+      <h1>Calculadora Pro</h1>
+      <p class="bajada">CAS, graficadora, historial y notación matemática local.</p>
+      <p id="estado" class="estado" role="status">Preparando…</p>
+      <p id="estado-pwa" class="estado-pwa" role="status" aria-live="polite"></p>
+      <div id="aviso-actualizacion" class="aviso-pwa" role="status" hidden>
+        <span>Hay una versión nueva disponible.</span>
+        <button id="actualizar-pwa" type="button">Actualizar</button>
+        <button id="cerrar-aviso-pwa" type="button" class="secundario">Ahora no</button>
+      </div>
+    </header>
+
+    <main class="rejilla">
+      <section class="panel">
+        <h2>Cálculo y CAS</h2>
+        <form id="formulario-cas" class="formulario" novalidate>
+          <div class="campo">
+            <label for="operacion">Operación</label>
+            <select id="operacion" name="operacion"></select>
+          </div>
+
+          <div class="campo">
+            <label for="expresion">Expresión</label>
+            <input
+              id="expresion"
+              name="expresion"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Ej.: x^2-1 o factor(x^2-1)"
+              required
+            />
+          </div>
+
+          <div id="vista-expresion-cas" class="formula-vista" aria-live="polite">—</div>
+
+          <div class="campo">
+            <label for="valores">Valores o variables (opcional)</label>
+            <input
+              id="valores"
+              name="valores"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Ej.: x=3 | -2,-1,0,1,2 | x,y"
+            />
+          </div>
+
+          <button type="submit">Calcular</button>
+        </form>
+
+        <p id="detalle" class="detalle" aria-live="polite"></p>
+        <pre id="resultado" class="resultado" aria-live="polite">—</pre>
+        <p id="error" class="error" role="alert"></p>
+        <p id="avisos" class="avisos"></p>
+
+        <details class="verificacion">
+          <summary>Verificar 17 casos de Nerdamer</summary>
+          <button id="verificar" type="button" class="secundario">Ejecutar verificación</button>
+          <p id="resumen-verificacion" class="detalle"></p>
+          <ol id="lista-verificacion" class="lista-verificacion"></ol>
+        </details>
+      </section>
+
+      <section class="panel" id="panel-cientifica">
+        <h2>Calculadora científica</h2>
+        <p class="detalle">Pulsa los botones o escribe la expresión. La tecla Enter también calcula.</p>
+
+        <div class="cientifica-modo">
+          <label for="modo-angulo">Modo angular</label>
+          <select id="modo-angulo" aria-label="Modo angular">
+            <option value="DEG" selected>DEG — grados</option>
+            <option value="RAD">RAD — radianes</option>
+          </select>
+        </div>
+
+        <label class="pantalla-etiqueta" for="pantalla-expresion">Expresión</label>
+        <input
+          id="pantalla-expresion"
+          class="pantalla-expresion"
+          type="text"
+          inputmode="text"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Ej.: sin(30)+2^3"
+        />
+
+        <div id="vista-expresion-cientifica" class="formula-vista" aria-live="polite">—</div>
+        <output id="pantalla-resultado" class="resultado pantalla-resultado" aria-live="polite">—</output>
+        <p id="error-cientifica" class="error" role="alert"></p>
+
+        <div id="teclado-cientifico" class="teclado" aria-label="Teclado de la calculadora científica">
+          <button type="button" class="funcion" data-valor="sin(" aria-label="Seno">sin</button>
+          <button type="button" class="funcion" data-valor="cos(" aria-label="Coseno">cos</button>
+          <button type="button" class="funcion" data-valor="tan(" aria-label="Tangente">tan</button>
+          <button type="button" class="funcion" data-valor="asin(" aria-label="Arcoseno">asin</button>
+          <button type="button" class="funcion" data-valor="acos(" aria-label="Arcocoseno">acos</button>
+          <button type="button" class="funcion" data-valor="atan(" aria-label="Arcotangente">atan</button>
+
+          <button type="button" class="funcion" data-valor="log(" aria-label="Logaritmo decimal">log</button>
+          <button type="button" class="funcion" data-valor="ln(" aria-label="Logaritmo natural">ln</button>
+          <button type="button" class="funcion" data-valor="exp(" aria-label="Exponencial e elevado a x">eˣ</button>
+          <button type="button" class="funcion" data-valor="abs(" aria-label="Valor absoluto">|x|</button>
+          <button type="button" class="funcion" data-valor="sqrt(" aria-label="Raíz cuadrada">√</button>
+          <button type="button" class="funcion" data-valor="root(" aria-label="Raíz de otro índice">ⁿ√</button>
+
+          <button type="button" data-valor="^2" aria-label="Cuadrado">x²</button>
+          <button type="button" data-valor="^3" aria-label="Cubo">x³</button>
+          <button type="button" class="operador" data-valor="^" aria-label="Potencia">xʸ</button>
+          <button type="button" data-valor="pi" aria-label="Número pi">π</button>
+          <button type="button" data-valor="e" aria-label="Número e">e</button>
+          <button type="button" data-valor="%" aria-label="Porcentaje">%</button>
+
+          <button type="button" data-valor="7">7</button>
+          <button type="button" data-valor="8">8</button>
+          <button type="button" data-valor="9">9</button>
+          <button type="button" data-valor="(" aria-label="Paréntesis de apertura">(</button>
+          <button type="button" data-valor=")" aria-label="Paréntesis de cierre">)</button>
+          <button type="button" data-valor="!" aria-label="Factorial">!</button>
+
+          <button type="button" data-valor="4">4</button>
+          <button type="button" data-valor="5">5</button>
+          <button type="button" data-valor="6">6</button>
+          <button type="button" class="operador" data-valor="+" aria-label="Sumar">+</button>
+          <button type="button" class="operador" data-valor="-" aria-label="Restar">−</button>
+          <button type="button" class="operador" data-valor="/" aria-label="Dividir">÷</button>
+
+          <button type="button" data-valor="1">1</button>
+          <button type="button" data-valor="2">2</button>
+          <button type="button" data-valor="3">3</button>
+          <button type="button" class="operador" data-valor="*" aria-label="Multiplicar">×</button>
+          <button type="button" class="accion" data-accion="borrar" aria-label="Borrar último carácter">⌫</button>
+          <button type="button" class="accion" data-accion="limpiar" aria-label="Limpiar operación">C</button>
+
+          <button type="button" data-valor="0">0</button>
+          <button type="button" data-valor=".">.</button>
+          <button type="button" class="funcion" data-valor="10^" aria-label="Potencias de 10">10ˣ</button>
+          <button type="button" class="calcular" data-accion="calcular" aria-label="Calcular resultado">=</button>
+        </div>
+      </section>
+
+      <section class="panel ancho">
+        <h2>Gráfica</h2>
+        <form id="formulario-grafica" class="formulario" novalidate>
+          <div class="campo">
+            <label for="funcion">Función</label>
+            <input
+              id="funcion"
+              name="funcion"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Ej.: x^2, sin(x), sqrt(x), 1/x"
+              required
+            />
+          </div>
+          <button type="submit">Graficar</button>
+        </form>
+
+        <div id="tablero-grafica" class="tablero" role="img" aria-label="Plano cartesiano interactivo"></div>
+
+        <form id="formulario-punto" class="formulario en-linea" novalidate>
+          <div class="campo">
+            <label for="x-punto">Valor de x</label>
+            <input
+              id="x-punto"
+              name="x-punto"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Ej.: 2 o pi/2"
+            />
+          </div>
+          <button type="submit">Marcar punto</button>
+          <button id="limpiar-grafica" type="button" class="secundario">Borrar gráfica</button>
+        </form>
+
+        <p id="estado-grafica" class="detalle" aria-live="polite">Escribe una función y pulsa Graficar.</p>
+        <pre id="coordenadas" class="resultado" aria-live="polite">—</pre>
+        <p id="error-grafica" class="error" role="alert"></p>
+      </section>
+
+      <section class="panel ancho" id="panel-historial">
+        <div class="historial-cabecera-panel">
+          <div>
+            <h2>Historial</h2>
+            <p class="detalle">Los cálculos correctos se guardan en este dispositivo.</p>
+          </div>
+          <span id="contador-historial" class="historial-contador" aria-label="Registros guardados">0</span>
+        </div>
+
+        <div class="historial-barra">
+          <button id="borrar-historial" type="button" class="secundario">Borrar todo</button>
+        </div>
+
+        <p id="estado-historial" class="detalle" role="status"></p>
+        <p id="historial-vacio" class="detalle historial-vacio">
+          Todavía no hay cálculos guardados. Realiza una operación científica o CAS para verla aquí.
+        </p>
+        <ol id="lista-historial" class="historial-lista" aria-live="polite"></ol>
+      </section>
+    </main>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
