@@ -304,7 +304,7 @@ mjx-container svg {
 }
 
 .formulario.en-linea {
-  grid-template-columns: 1fr auto auto;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
   align-items: end;
   margin-top: 0.75rem;
 }

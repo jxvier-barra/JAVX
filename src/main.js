@@ -11,8 +11,11 @@ import {
   formatearCoordenadas,
 } from './modules/graphing/funciones.js';
 import {
+  MINIMO_PUNTOS_VISIBLES,
   ajustarTamano,
+  analizarVisibilidad,
   borrarElementos,
+  centrarVista,
   crearBoard,
   crearCurva,
   marcarPunto,
@@ -47,6 +50,7 @@ const tableroContenedor = document.querySelector('#tablero-grafica');
 const formularioPunto = document.querySelector('#formulario-punto');
 const entradaX = document.querySelector('#x-punto');
 const botonLimpiar = document.querySelector('#limpiar-grafica');
+const botonCentrar = document.querySelector('#centrar-vista');
 const estadoGrafica = document.querySelector('#estado-grafica');
 const coordenadas = document.querySelector('#coordenadas');
 const errorGrafica = document.querySelector('#error-grafica');
@@ -224,6 +228,14 @@ function mensajeGrafica(texto, esError = false) {
   }
 }
 
+function curvaVisible(visibilidad) {
+  return (
+    visibilidad.disponible &&
+    visibilidad.visibles >= MINIMO_PUNTOS_VISIBLES &&
+    visibilidad.segmentosVisibles >= 1
+  );
+}
+
 formularioGrafica?.addEventListener('submit', (evento) => {
   evento.preventDefault();
 
@@ -242,7 +254,60 @@ formularioGrafica?.addEventListener('submit', (evento) => {
     if (coordenadas) {
       coordenadas.textContent = '—';
     }
-    mensajeGrafica('Función graficada: ' + funcion.expresion + '.');
+
+    let visibilidad = analizarVisibilidad(tablero, curva);
+    let recentrada = false;
+
+    if (!visibilidad.disponible) {
+      mensajeGrafica(
+        'No se pudo comprobar si la función «' +
+          funcion.expresion +
+          '» es visible. Intenta graficarla de nuevo.',
+        true,
+      );
+      return;
+    }
+
+    if (visibilidad.disponible && visibilidad.finitos < MINIMO_PUNTOS_VISIBLES) {
+      mensajeGrafica(
+        'No se pudo graficar «' +
+          funcion.expresion +
+          '»: la función no produce valores reales suficientes en la vista actual.',
+        true,
+      );
+      return;
+    }
+
+    if (visibilidad.disponible && visibilidad.visibles < MINIMO_PUNTOS_VISIBLES) {
+      recentrada = centrarVista(tablero);
+      visibilidad = analizarVisibilidad(tablero, curva);
+
+      if (!visibilidad.disponible) {
+        mensajeGrafica(
+          'No se pudo comprobar si la función «' +
+            funcion.expresion +
+            '» es visible tras centrar la vista. Intenta graficarla de nuevo.',
+          true,
+        );
+        return;
+      }
+    }
+
+    if (visibilidad.disponible && !curvaVisible(visibilidad)) {
+      mensajeGrafica(
+        'La función «' +
+          funcion.expresion +
+          '» no es visible en la vista inicial. Ajusta el zoom o desplaza el plano para verla.',
+        true,
+      );
+      return;
+    }
+
+    mensajeGrafica(
+      recentrada
+        ? 'Función graficada (vista recentrada): ' + funcion.expresion + '.'
+        : 'Función graficada: ' + funcion.expresion + '.',
+    );
   } catch (error) {
     mensajeGrafica(error?.message || String(error), true);
   }
@@ -289,6 +354,16 @@ botonLimpiar?.addEventListener('click', () => {
     coordenadas.textContent = '—';
   }
   mensajeGrafica('Gráfica borrada. Puedes representar otra función.');
+});
+
+botonCentrar?.addEventListener('click', () => {
+  if (!tablero) return;
+
+  if (!centrarVista(tablero)) {
+    mensajeGrafica('No se pudo centrar la vista.', true);
+    return;
+  }
+  mensajeGrafica('Vista centrada en el plano inicial.');
 });
 
 function ajustarTablero() {
