@@ -81,11 +81,13 @@ export function configurarHistorial({ historial, alRecuperar } = {}) {
       const cabecera = document.createElement('div');
       cabecera.className = 'historial-item-cabecera';
 
+      const esCas = registro.tipo === 'CAS';
+      const modoAngular = esCas ? null : registro.modoAngular || 'DEG';
+
       const tipo = document.createElement('span');
       tipo.className =
-        'historial-tipo ' +
-        (registro.tipo === 'CAS' ? 'tipo-cas' : 'tipo-cientifica');
-      tipo.textContent = registro.tipo;
+        'historial-tipo ' + (esCas ? 'tipo-cas' : 'tipo-cientifica');
+      tipo.textContent = esCas ? registro.tipo : registro.tipo + ' · ' + modoAngular;
 
       const fecha = document.createElement('time');
       fecha.dateTime = registro.fecha;
@@ -93,15 +95,13 @@ export function configurarHistorial({ historial, alRecuperar } = {}) {
 
       cabecera.append(tipo, fecha);
 
-      const esCas = registro.tipo === 'CAS';
-
       const expresion = document.createElement('p');
       expresion.className = 'historial-expresion';
       establecerFormula(
         expresion,
         esCas
           ? convertirEntradaCas(registro.expresion)
-          : convertirCientifico(registro.expresion, 'RAD'),
+          : convertirCientifico(registro.expresion, modoAngular),
         registro.expresion,
       );
 
@@ -110,7 +110,11 @@ export function configurarHistorial({ historial, alRecuperar } = {}) {
       establecerFormula(
         resultado,
         esCas
-          ? convertirResultadoCas(registro.resultado)
+          ? convertirResultadoCas(
+              registro.resultado,
+              registro.valores,
+              registro.operacion,
+            )
           : convertirResultadoCientifico(registro.resultado),
         registro.resultado,
       );
@@ -183,7 +187,7 @@ export function configurarHistorial({ historial, alRecuperar } = {}) {
     if (accion === 'recuperar') {
       if (typeof alRecuperar === 'function') {
         try {
-          alRecuperar(registro.expresion, registro.tipo);
+          alRecuperar(registro.expresion, registro.tipo, registro);
           mostrarEstado('Expresión recuperada.');
         } catch {
           mostrarEstado('No se pudo recuperar la expresión.');

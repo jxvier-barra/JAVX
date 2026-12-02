@@ -1,19 +1,49 @@
+/* JAVX — hoja de estilos principal
+   Estructura: base → disposición móvil → componentes → adaptación a escritorio.
+   Paleta: negros azulados con cian, violeta y magenta como acentos selectivos. */
+
 :root {
   color-scheme: dark;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  background: #090b12;
-  color: #f1f5f9;
+
+  --fondo: #05070d;
+  --fondo-panel: #0b1120;
+  --fondo-panel-alto: #121a2d;
+  --borde: rgba(96, 165, 250, 0.16);
+  --borde-fuerte: rgba(96, 165, 250, 0.34);
+  --cian: #20ddf0;
+  --violeta: #914bff;
+  --magenta: #e52bff;
+  --texto: #eef4ff;
+  --texto-suave: #93a4c3;
+  --error: #ff8fa3;
+  --ok: #7bf1c6;
+  --radio: 14px;
+  --alto-nav: 56px;
+  --separacion: 10px;
 }
 
 * {
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
-  padding: 1rem;
-  background: #090b12;
-  color: #f1f5f9;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(var(--alto-nav) + env(safe-area-inset-bottom, 0px));
+  background:
+    radial-gradient(900px 620px at 8% -12%, rgba(32, 221, 240, 0.12), transparent 62%),
+    radial-gradient(820px 640px at 108% 4%, rgba(145, 75, 255, 0.14), transparent 58%),
+    linear-gradient(180deg, #080d18 0%, var(--fondo) 55%, #04060b 100%);
+  background-attachment: fixed;
+  color: var(--texto);
+  overflow-x: hidden;
 }
 
 h1,
@@ -21,83 +51,225 @@ h2 {
   margin-top: 0;
 }
 
-.panel {
-  background: #121827;
-  border: 1px solid #1e293b;
-  border-radius: 12px;
-  padding: 1rem;
-  margin-bottom: 1rem;
+h2 {
+  margin-bottom: 0.5rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
 }
 
-.bajada,
-.pendiente {
-  color: #94a3b8;
-}
+/* ---------------------------------------------------------------- Disposición móvil */
 
-.rejilla {
+.barra-superior {
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  flex: 0 0 auto;
   display: grid;
-  gap: 1rem;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 52px;
+  height: clamp(52px, 8dvh, 72px);
+  padding: 0.35rem 0.8rem;
+  padding-top: calc(0.35rem + env(safe-area-inset-top, 0px));
+  background: linear-gradient(180deg, rgba(10, 16, 30, 0.97), rgba(7, 11, 20, 0.92));
+  border-bottom: 1px solid var(--borde);
+  backdrop-filter: blur(10px);
 }
 
-.rejilla > * {
+.marca-javx {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.55rem;
   min-width: 0;
+}
+
+.marca-javx h1 {
+  margin: 0;
+  font-size: 1.15rem;
+  letter-spacing: 0.2em;
+  background: linear-gradient(92deg, var(--cian), var(--violeta) 62%, var(--magenta));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.subtitulo-vista {
+  align-self: center;
+  overflow: hidden;
+  color: var(--texto-suave);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.contenedor-vistas {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--separacion);
+}
+
+#vista-calculadora {
+  display: flex;
+  flex-direction: column;
+  gap: var(--separacion);
+}
+
+/* En móvil las columnas no envuelven: sus paneles se ordenan directamente. */
+.columna-izquierda,
+.columna-derecha,
+.zona-operaciones {
+  display: contents;
+}
+
+#panel-cientifica {
+  order: 1;
+  flex: 0 0 auto;
+  min-height: clamp(88px, 12dvh, 132px);
+}
+
+#panel-expresion-grafica {
+  order: 2;
+  flex: 0 0 auto;
+}
+
+#panel-grafica {
+  order: 3;
+  flex: 0 0 clamp(230px, 44dvh, 540px);
+}
+
+#panel-teclado-numerico {
+  order: 4;
+  flex: 0 0 clamp(260px, 32dvh, 340px);
+}
+
+#panel-contextual {
+  order: 5;
+  flex: 0 0 auto;
+  max-height: 46dvh;
+  overflow-y: auto;
+}
+
+#panel-cas {
+  order: 6;
+  flex: 0 0 auto;
+}
+
+/* ---------------------------------------------------------------- Paneles */
+
+.panel {
+  min-width: 0;
+  margin: 0;
+  padding: 0.7rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background:
+    linear-gradient(165deg, rgba(20, 28, 48, 0.92), rgba(8, 12, 22, 0.94));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+}
+
+.panel-cas,
+.panel-teclado {
+  overflow-y: auto;
+}
+
+.panel-cas h2,
+.panel-teclado h2 {
+  margin-bottom: 0.6rem;
 }
 
 .ancho {
-  grid-column: 1 / -1;
   min-width: 0;
 }
 
+.detalle {
+  margin: 0.5rem 0 0.25rem;
+  color: var(--texto-suave);
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.etiqueta-oculta {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.etiqueta-compacta {
+  align-self: center;
+  color: var(--texto-suave);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
 .estado {
-  color: #60a5fa;
+  margin: 0.5rem 0 0;
+  color: var(--cian);
+  font-size: 0.82rem;
   font-weight: 600;
 }
 
 .estado-pwa {
   min-height: 1.1em;
   margin: 0.25rem 0 0;
-  color: #93c5fd;
-  font-size: 0.85rem;
+  color: #9fb3d8;
+  font-size: 0.78rem;
 }
 
 .aviso-pwa {
+  position: fixed;
+  top: calc(52px + env(safe-area-inset-top, 0px) + 8px);
+  right: 12px;
+  left: 12px;
+  z-index: 45;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
-  margin: 0.6rem 0 0;
   padding: 0.6rem 0.75rem;
-  border: 1px solid #1d4ed8;
-  border-radius: 8px;
-  background: #0b1220;
-  color: #dbeafe;
-  font-size: 0.85rem;
-}
-
-.aviso-pwa[hidden] {
-  display: none;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: 12px;
+  background: rgba(9, 14, 26, 0.96);
+  color: var(--texto);
+  font-size: 0.82rem;
+  box-shadow: 0 10px 30px rgba(2, 5, 12, 0.6);
 }
 
 .aviso-pwa button {
-  min-height: 36px;
-  padding: 0.35rem 0.7rem;
-  font-size: 0.8rem;
+  min-height: 34px;
+  padding: 0.3rem 0.65rem;
+  font-size: 0.78rem;
 }
+
+/* ---------------------------------------------------------------- Formularios y controles */
 
 .formulario {
   display: grid;
-  gap: 0.75rem;
+  gap: 0.6rem;
 }
 
 .campo {
   display: grid;
-  gap: 0.35rem;
+  gap: 0.3rem;
 }
 
 label {
-  color: #cbd5e1;
-  font-size: 0.9rem;
+  color: var(--texto-suave);
+  font-size: 0.84rem;
 }
 
 input,
@@ -109,75 +281,173 @@ button {
 input,
 select {
   width: 100%;
-  min-height: 44px;
-  padding: 0.6rem 0.7rem;
-  border: 1px solid #334155;
-  border-radius: 8px;
-  background: #0b1220;
-  color: #f1f5f9;
+  min-height: 40px;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid rgba(96, 165, 250, 0.22);
+  border-radius: 10px;
+  background: rgba(6, 10, 20, 0.9);
+  color: var(--texto);
+}
+
+input::placeholder {
+  color: #5c6d8c;
+}
+
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--cian);
+  outline-offset: 1px;
 }
 
 button {
-  min-height: 44px;
-  padding: 0.65rem 1rem;
-  border: 0;
-  border-radius: 8px;
-  background: #2563eb;
+  min-height: 40px;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #1d4ed8, #3b2ea8);
   color: #ffffff;
   font-weight: 600;
   cursor: pointer;
 }
 
 button.secundario {
-  background: #1e293b;
-  color: #bfdbfe;
+  border-color: var(--borde);
+  background: rgba(14, 21, 37, 0.92);
+  color: #c7d7f5;
 }
 
-.detalle {
-  margin: 0.75rem 0 0.35rem;
-  color: #94a3b8;
-  font-size: 0.85rem;
+button.peligro {
+  background: linear-gradient(135deg, #be123c, #7f1d3a);
+}
+
+button:active {
+  transform: translateY(1px);
+}
+
+button:focus-visible,
+.menu-opcion:focus-visible,
+.nav-boton:focus-visible,
+.tecla:focus-visible,
+.categoria:focus-visible {
+  outline: 2px solid var(--cian);
+  outline-offset: 2px;
+}
+
+.boton-compacto {
+  min-height: 34px;
+  padding: 0.3rem 0.6rem;
+  font-size: 0.78rem;
+}
+
+.boton-icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  background: rgba(8, 13, 24, 0.85);
+  color: var(--cian);
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+.boton-icono:hover {
+  border-color: var(--borde-fuerte);
+}
+
+/* ---------------------------------------------------------------- Pantalla de expresión */
+
+.panel-expresion {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 0.5rem 0.65rem;
+}
+
+.pantalla-expresion {
+  min-height: 38px;
+  padding: 0.35rem 0.6rem;
+  border-color: rgba(32, 221, 240, 0.28);
+  background: rgba(4, 8, 16, 0.92);
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 1rem;
+  text-align: right;
+}
+
+.pantalla-resultado {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 32px;
+  margin: 0;
+  padding: 0.15rem 0.6rem;
+  border-color: transparent;
+  background: transparent;
+  color: var(--cian);
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-align: right;
+}
+
+.pantalla-resultado.ok {
+  color: var(--ok);
+}
+
+.pantalla-resultado.fail {
+  color: var(--error);
 }
 
 .resultado {
-  min-height: 2.75rem;
+  min-height: 2.5rem;
   margin: 0;
-  padding: 0.75rem;
-  border: 1px solid #334155;
-  border-radius: 8px;
-  background: #0b1220;
-  color: #f1f5f9;
+  padding: 0.6rem;
+  border: 1px solid rgba(96, 165, 250, 0.2);
+  border-radius: 10px;
+  background: rgba(5, 9, 17, 0.9);
+  color: var(--texto);
   font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
   white-space: pre-wrap;
   word-break: break-word;
 }
 
 .resultado.ok {
-  border-color: #166534;
-  color: #86efac;
+  border-color: rgba(123, 241, 198, 0.4);
+  color: var(--ok);
 }
 
 .resultado.fail {
-  border-color: #991b1b;
-  color: #fca5a5;
+  border-color: rgba(255, 143, 163, 0.45);
+  color: var(--error);
 }
 
 .formula-vista {
-  min-height: 2.25rem;
-  margin: 0.5rem 0 0;
-  padding: 0.35rem 0.6rem;
-  border: 1px dashed #1e293b;
-  border-radius: 8px;
-  background: #0b1220;
-  color: #60a5fa;
+  min-height: 2rem;
+  margin: 0.4rem 0 0;
+  padding: 0.3rem 0.55rem;
   overflow-x: auto;
   overflow-y: hidden;
+  border: 1px dashed rgba(96, 165, 250, 0.18);
+  border-radius: 8px;
+  background: rgba(5, 9, 17, 0.7);
+  color: var(--cian);
   white-space: nowrap;
 }
 
 .formula-vista:empty::before {
   content: "—";
-  color: #64748b;
+  color: #52627f;
+}
+
+.formula-vista-compacta {
+  min-height: 1.6rem;
+  margin: 0.3rem 0 0;
+  padding: 0.15rem 0.4rem;
+  font-size: 0.9rem;
 }
 
 mjx-container {
@@ -199,133 +469,610 @@ mjx-container svg {
 }
 
 .error {
-  margin: 0.4rem 0 0;
-  color: #fca5a5;
+  margin: 0.25rem 0 0;
+  min-height: 0;
+  color: var(--error);
+  font-size: 0.78rem;
+}
+
+.error:empty {
+  display: none;
 }
 
 .avisos {
   margin: 0.25rem 0 0;
-  color: #fbbf24;
-  font-size: 0.85rem;
-}
-
-.verificacion {
-  margin-top: 1rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid #1e293b;
-}
-
-.verificacion summary {
-  color: #60a5fa;
-  cursor: pointer;
-  margin-bottom: 0.5rem;
-}
-
-.lista-verificacion {
-  padding-left: 1.2rem;
-  color: #cbd5e1;
-  font-size: 0.85rem;
-}
-
-.lista-verificacion li {
-  margin-bottom: 0.35rem;
-}
-
-.ok-texto {
-  color: #86efac;
-}
-
-.fail-texto {
-  color: #fca5a5;
-}
-
-.cientifica-modo {
-  display: flex;
-  align-items: end;
-  gap: 0.75rem;
-  margin-bottom: 0.75rem;
-}
-
-.cientifica-modo select {
-  width: auto;
-  min-width: 9rem;
-}
-
-.pantalla-etiqueta {
-  display: block;
-  margin-bottom: 0.35rem;
-}
-
-.pantalla-expresion {
-  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
-  font-size: 1.05rem;
-  text-align: right;
-}
-
-.pantalla-resultado {
-  display: block;
-  margin-top: 0.5rem;
-  font-size: 1.35rem;
-  text-align: right;
-}
-
-.teclado {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 0.5rem;
-  margin-top: 0.75rem;
-}
-
-.teclado button {
-  min-width: 0;
-  padding: 0.45rem 0.25rem;
-  font-size: 0.9rem;
-}
-
-.teclado button.funcion {
-  background: #1e293b;
-  color: #bfdbfe;
+  color: #f7c873;
   font-size: 0.8rem;
 }
 
-.teclado button.operador {
-  background: #1d4ed8;
+.cientifica-modo {
+  display: grid;
+  gap: 0.3rem;
+  margin-bottom: 0.6rem;
 }
 
-.teclado button.accion {
-  background: #334155;
-  color: #e2e8f0;
+.cientifica-modo select {
+  width: 100%;
 }
 
-.teclado button.calcular {
-  grid-column: span 3;
-  background: #2563eb;
-  font-size: 1.05rem;
+.verificacion {
+  margin-top: 0.8rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid rgba(96, 165, 250, 0.14);
 }
 
-.formulario.en-linea {
-  grid-template-columns: minmax(0, 1fr) auto auto auto;
-  align-items: end;
-  margin-top: 0.75rem;
+.verificacion summary {
+  color: var(--cian);
+  cursor: pointer;
+}
+
+.lista-verificacion {
+  padding-left: 1.1rem;
+  color: var(--texto-suave);
+  font-size: 0.78rem;
+}
+
+.lista-verificacion li {
+  margin-bottom: 0.3rem;
+}
+
+.ok-texto {
+  color: var(--ok);
+}
+
+.fail-texto {
+  color: var(--error);
+}
+
+/* ---------------------------------------------------------------- Teclado numérico */
+
+.panel-teclado-numerico {
+  display: flex;
+  padding: 0.5rem;
+  border-color: rgba(32, 221, 240, 0.22);
+  background: linear-gradient(180deg, rgba(12, 20, 36, 0.94), rgba(6, 10, 19, 0.96));
+}
+
+/* El selector de tipo de teclado y el teclado matemático son exclusivos de escritorio. */
+.teclado-modo {
+  display: none;
+}
+
+.teclado-escritorio-matematico {
+  display: none;
+}
+
+.teclado-numerico {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  min-height: 0;
+}
+
+.tecla {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid rgba(96, 165, 250, 0.16);
+  border-radius: 12px;
+  background: linear-gradient(180deg, #131c31, #0b1220);
+  color: var(--texto);
+  font-size: clamp(1rem, 4.2vw, 1.25rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.tecla:active {
+  background: linear-gradient(180deg, #1a2744, #111b30);
+}
+
+.tecla-funcion {
+  color: #b9c9e8;
+  font-size: clamp(0.85rem, 3.4vw, 1rem);
+}
+
+.tecla-operador {
+  border-color: rgba(32, 221, 240, 0.3);
+  background: linear-gradient(180deg, rgba(18, 46, 62, 0.95), rgba(9, 22, 33, 0.95));
+  color: var(--cian);
+}
+
+.tecla-igual {
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--cian), var(--violeta));
+  color: #04121a;
+  font-size: clamp(1.15rem, 4.8vw, 1.4rem);
+  box-shadow: 0 0 18px rgba(32, 221, 240, 0.28);
+}
+
+/* ---------------------------------------------------------------- Gráfica */
+
+.panel-grafica {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0.55rem;
 }
 
 .tablero {
+  flex: 1 1 auto;
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  height: 360px;
-  margin-top: 0.75rem;
-  border: 1px solid #334155;
-  border-radius: 8px;
-  background: #0b1220;
+  min-height: 0;
+  height: auto;
+  margin: 0;
   overflow: hidden;
+  border: 1px solid rgba(96, 165, 250, 0.2);
+  border-radius: 12px;
+  background: #050a14;
   touch-action: none;
+  /* Contiene los controles de JSXGraph (z-index 100) para que el menú y
+     otros paneles fijos siempre queden por encima. */
+  isolation: isolate;
 }
 
 /* JSXGraph mantiene su infobox oculto en el DOM y no recalcula su posición
    al redimensionar, por lo que puede desbordar el tablero en pantallas pequeñas. */
 .tablero .JXGinfobox {
   display: none;
+}
+
+.estado-grafica {
+  margin: 0.4rem 0 0;
+  overflow: hidden;
+  font-size: 0.76rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.panel-grafica .error {
+  margin-top: 0.2rem;
+}
+
+.panel-funcion {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 0.5rem 0.65rem;
+}
+
+.formulario-grafica {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.formulario-grafica input {
+  min-height: 38px;
+}
+
+.boton-graficar {
+  min-height: 38px;
+  padding: 0.35rem 0.85rem;
+  background: linear-gradient(135deg, #1867c9, #6b34d6);
+}
+
+/* ---------------------------------------------------------------- Panel contextual */
+
+.panel-contextual {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.55rem 0.65rem;
+  border-color: rgba(145, 75, 255, 0.3);
+}
+
+.formulario-punto {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.formulario-punto input {
+  min-height: 34px;
+  padding: 0.25rem 0.5rem;
+}
+
+.formulario-punto button {
+  grid-column: span 1;
+}
+
+.formulario-punto button:first-of-type {
+  background: rgba(20, 32, 54, 0.95);
+  border-color: var(--borde);
+  color: #cfe0ff;
+}
+
+.coordenadas {
+  min-height: 0;
+  margin: 0;
+  padding: 0.3rem 0.5rem;
+  border-color: rgba(145, 75, 255, 0.25);
+  font-size: 0.82rem;
+  text-align: right;
+}
+
+.recientes {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.recientes .detalle {
+  margin: 0;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.lista-recientes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.lista-recientes:empty::before {
+  content: "Aún no has graficado funciones.";
+  color: #5c6d8c;
+  font-size: 0.76rem;
+}
+
+.lista-recientes button {
+  min-height: 28px;
+  padding: 0.15rem 0.5rem;
+  border-color: rgba(96, 165, 250, 0.2);
+  background: rgba(12, 20, 36, 0.9);
+  color: #9fc6ff;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 0.76rem;
+}
+
+/* ---------------------------------------------------------------- Menú lateral */
+
+.fondo-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(3, 6, 12, 0.58);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.menu-lateral {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 60;
+  width: min(86vw, 348px);
+  padding: calc(0.9rem + env(safe-area-inset-top, 0px)) 0.85rem calc(1rem + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  background: linear-gradient(180deg, #0b1222 0%, #070b14 100%);
+  border-right: 1px solid rgba(32, 221, 240, 0.28);
+  box-shadow: 14px 0 40px rgba(2, 5, 12, 0.7);
+}
+
+.menu-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--borde);
+}
+
+.menu-marca {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.menu-titulo {
+  color: var(--cian);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+.menu-subtitulo {
+  color: var(--texto-suave);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.menu-grupo {
+  margin-top: 0.9rem;
+}
+
+.menu-etiqueta {
+  margin: 0 0 0.4rem;
+  color: #6d80a3;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.menu-modos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.menu-modo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  min-height: 52px;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background: rgba(10, 16, 29, 0.9);
+  color: var(--texto);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+.menu-modo.activo {
+  border-color: rgba(32, 221, 240, 0.55);
+  background: linear-gradient(150deg, rgba(32, 221, 240, 0.16), rgba(145, 75, 255, 0.14));
+  color: #dff9ff;
+}
+
+.menu-icono {
+  color: var(--cian);
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.menu-herramientas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.menu-herramienta {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background: rgba(10, 16, 29, 0.9);
+  color: var(--texto);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+.menu-herramienta:hover,
+.menu-modo:hover {
+  border-color: var(--borde-fuerte);
+}
+
+.menu-herramienta .menu-icono {
+  min-width: 2.2rem;
+  font-size: 0.8rem;
+}
+
+.menu-extra {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin-top: 0.4rem;
+}
+
+.menu-vistas {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.menu-opcion {
+  width: 100%;
+  min-height: 40px;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid rgba(96, 165, 250, 0.12);
+  border-radius: 10px;
+  background: rgba(9, 14, 26, 0.85);
+  color: var(--texto);
+  font-size: 0.82rem;
+  font-weight: 500;
+  text-align: left;
+}
+
+.menu-opcion.activo {
+  border-color: rgba(32, 221, 240, 0.45);
+  box-shadow: inset 2px 0 0 var(--cian);
+  color: #d6f6ff;
+}
+
+.menu-cerrar {
+  width: 100%;
+  min-height: 42px;
+  margin-top: 1rem;
+  border: 1px solid rgba(229, 43, 255, 0.4);
+  background: rgba(30, 10, 40, 0.7);
+  color: #f3d8ff;
+  font-size: 0.82rem;
+}
+
+body.menu-abierto {
+  overflow: hidden;
+}
+
+/* ---------------------------------------------------------------- Configuración */
+
+.panel-configuracion {
+  position: fixed;
+  top: calc(52px + env(safe-area-inset-top, 0px) + 8px);
+  right: 12px;
+  z-index: 55;
+  width: min(320px, calc(100vw - 24px));
+  border-color: rgba(145, 75, 255, 0.4);
+  box-shadow: 0 16px 40px rgba(2, 5, 12, 0.65);
+}
+
+.configuracion-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.configuracion-cabecera h2 {
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------- Vista de teclado */
+
+.teclado-visor {
+  margin-bottom: var(--separacion);
+  border-color: rgba(32, 221, 240, 0.24);
+}
+
+.teclado-visor-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.teclado-visor-cabecera .detalle {
+  margin: 0;
+}
+
+.teclado-espejo-expr,
+.teclado-espejo-res {
+  margin: 0.4rem 0 0;
+  padding: 0.35rem 0.55rem;
+  overflow-x: auto;
+  border: 1px solid rgba(96, 165, 250, 0.18);
+  border-radius: 8px;
+  background: rgba(5, 9, 17, 0.85);
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.teclado-espejo-expr {
+  color: #9fc6ff;
+}
+
+.teclado-espejo-res {
+  color: var(--ok);
+  font-weight: 700;
+}
+
+.teclado-categorias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.6rem;
+}
+
+.categoria {
+  min-height: 32px;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  background: rgba(9, 14, 26, 0.9);
+  color: var(--texto-suave);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.categoria.activo {
+  border-color: rgba(32, 221, 240, 0.55);
+  background: linear-gradient(135deg, rgba(32, 221, 240, 0.18), rgba(145, 75, 255, 0.18));
+  color: #e2fbff;
+}
+
+.teclado {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.teclado-grupo {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.teclado-grupo button,
+.teclado-nucleo button {
+  min-width: 0;
+  min-height: 40px;
+  padding: 0.35rem 0.15rem;
+  border: 1px solid rgba(96, 165, 250, 0.16);
+  background: linear-gradient(180deg, #131c31, #0b1220);
+  color: var(--texto);
+  font-size: 0.86rem;
+}
+
+.teclado-grupo button.funcion {
+  color: #b9c9e8;
+  font-size: 0.8rem;
+}
+
+.teclado-grupo button.operador,
+.teclado-nucleo button.operador {
+  border-color: rgba(32, 221, 240, 0.28);
+  color: var(--cian);
+}
+
+.teclado-grupo button.accion,
+.teclado-nucleo button.accion {
+  background: rgba(28, 38, 58, 0.95);
+  color: #dbe6fb;
+}
+
+.teclado-grupo button.calcular,
+.teclado-nucleo button.calcular {
+  background: linear-gradient(135deg, var(--cian), var(--violeta));
+  color: #04121a;
+  font-size: 1.05rem;
+}
+
+.teclado-nota {
+  grid-column: 1 / -1;
+  margin: 0.15rem 0 0;
+  color: #6d80a3;
+  font-size: 0.74rem;
+  line-height: 1.35;
+}
+
+.teclado-nucleo {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.teclado-nucleo button.calcular {
+  grid-column: span 2;
+}
+
+/* ---------------------------------------------------------------- Historial */
+
+#vista-teclado,
+#vista-historial {
+  display: flex;
+  flex-direction: column;
+  gap: var(--separacion);
 }
 
 .historial-cabecera-panel {
@@ -336,16 +1083,16 @@ mjx-container svg {
 }
 
 .historial-cabecera-panel h2 {
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.2rem;
 }
 
 .historial-contador {
-  min-width: 2.5rem;
-  padding: 0.35rem 0.6rem;
-  border: 1px solid #1d4ed8;
+  min-width: 2.4rem;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid rgba(32, 221, 240, 0.35);
   border-radius: 999px;
-  background: #0b1220;
-  color: #bfdbfe;
+  background: rgba(6, 12, 22, 0.9);
+  color: var(--cian);
   font-weight: 700;
   text-align: center;
 }
@@ -353,94 +1100,89 @@ mjx-container svg {
 .historial-barra {
   display: flex;
   justify-content: flex-end;
-  margin-top: 0.5rem;
-}
-
-button.peligro {
-  background: #b91c1c;
-  color: #ffffff;
+  margin-top: 0.4rem;
 }
 
 .historial-vacio {
-  margin: 0.75rem 0 0;
-  padding: 1rem;
-  border: 1px dashed #334155;
-  border-radius: 8px;
+  margin: 0.6rem 0 0;
+  padding: 0.9rem;
+  border: 1px dashed rgba(96, 165, 250, 0.22);
+  border-radius: 10px;
 }
 
 .historial-lista {
   display: grid;
-  gap: 0.6rem;
-  max-height: 320px;
-  margin: 0.75rem 0 0;
-  padding: 0 0.25rem 0 0;
+  gap: 0.5rem;
+  max-height: 58dvh;
+  margin: 0.6rem 0 0;
+  padding: 0 0.2rem 0 0;
   overflow-y: auto;
   list-style: none;
 }
 
 .historial-item {
-  padding: 0.75rem;
-  border: 1px solid #1e293b;
-  border-radius: 8px;
-  background: #0b1220;
+  padding: 0.6rem;
+  border: 1px solid rgba(96, 165, 250, 0.14);
+  border-radius: 10px;
+  background: rgba(8, 13, 24, 0.9);
 }
 
 .historial-item-cabecera {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 0.5rem;
+  gap: 0.6rem;
+  margin-bottom: 0.4rem;
 }
 
 .historial-tipo {
-  padding: 0.2rem 0.5rem;
+  padding: 0.15rem 0.45rem;
   border-radius: 999px;
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   font-weight: 700;
 }
 
 .tipo-cientifica {
-  background: #1e3a8a;
-  color: #bfdbfe;
+  background: rgba(32, 221, 240, 0.16);
+  color: #a9f4ff;
 }
 
 .tipo-cas {
-  background: #14532d;
-  color: #bbf7d0;
+  background: rgba(145, 75, 255, 0.2);
+  color: #dcc7ff;
 }
 
 .historial-item time {
-  color: #94a3b8;
-  font-size: 0.8rem;
+  color: var(--texto-suave);
+  font-size: 0.74rem;
 }
 
 .historial-expresion,
 .historial-resultado {
-  margin: 0.25rem 0;
+  margin: 0.2rem 0;
   font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
   overflow-wrap: anywhere;
 }
 
 .historial-expresion {
-  color: #60a5fa;
+  color: #9fc6ff;
 }
 
 .historial-resultado {
-  color: #f1f5f9;
+  color: var(--texto);
   font-weight: 600;
 }
 
 .historial-expresion::before {
   content: "Expresión: ";
-  color: #94a3b8;
+  color: var(--texto-suave);
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   font-weight: 400;
 }
 
 .historial-resultado::before {
   content: "Resultado: ";
-  color: #94a3b8;
+  color: var(--texto-suave);
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   font-weight: 400;
 }
@@ -448,77 +1190,524 @@ button.peligro {
 .historial-acciones {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-top: 0.6rem;
+  gap: 0.3rem;
+  margin-top: 0.5rem;
 }
 
 .historial-acciones button {
-  min-height: 36px;
-  padding: 0.35rem 0.6rem;
-  font-size: 0.8rem;
+  min-height: 32px;
+  padding: 0.25rem 0.55rem;
+  font-size: 0.76rem;
 }
 
-@media (max-width: 600px) {
-  body {
-    padding: 0.75rem;
-  }
+/* ---------------------------------------------------------------- Navegación inferior */
 
-  .panel {
-    padding: 0.75rem;
-  }
+.nav-inferior {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  min-height: var(--alto-nav);
+  padding: 5px 8px calc(5px + env(safe-area-inset-bottom, 0px));
+  background: rgba(7, 11, 20, 0.94);
+  border-top: 1px solid var(--borde);
+  backdrop-filter: blur(10px);
+}
 
-  .rejilla {
-    grid-template-columns: 1fr;
-  }
+.nav-boton {
+  min-height: 44px;
+  padding: 0.3rem 0.4rem;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--texto-suave);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
 
-  .formulario.en-linea {
-    grid-template-columns: 1fr;
-  }
+.nav-boton.activo {
+  border-color: rgba(32, 221, 240, 0.35);
+  background: linear-gradient(180deg, rgba(32, 221, 240, 0.12), rgba(145, 75, 255, 0.12));
+  color: var(--cian);
+  box-shadow: inset 0 -2px 0 var(--magenta);
+}
 
-  .cientifica-modo {
-    flex-direction: column;
-    align-items: stretch;
-  }
+/* ---------------------------------------------------------------- Pantallas amplias */
 
-  .cientifica-modo select {
+@media (min-width: 620px) {
+  .contenedor-vistas {
     width: 100%;
+    max-width: 860px;
+    margin: 0 auto;
   }
 
-  .teclado {
-    gap: 0.35rem;
+  .teclado-grupo {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+/* Escritorio: dos columnas independientes. */
+@media (min-width: 1024px) {
+  body {
+    height: 100dvh;
+    padding-bottom: 0;
+    overflow: hidden;
   }
 
-  .teclado button {
-    padding: 0.4rem 0.15rem;
+  .barra-superior {
+    height: 64px;
+    min-height: 64px;
+  }
+
+  /* El nombre comercial queda junto al menú, alineado a la izquierda. */
+  .marca-javx {
+    justify-content: flex-start;
+    gap: 0.85rem;
+  }
+
+  .marca-javx h1 {
+    font-size: 1.8rem;
+    letter-spacing: 0.16em;
+  }
+
+  .contenedor-vistas {
+    max-width: none;
+    padding: 0 12px 12px;
+    overflow: hidden;
+  }
+
+  #vista-calculadora {
+    display: grid;
+    grid-template-columns: minmax(340px, 0.92fr) minmax(0, 1.18fr);
+    gap: 12px;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .columna-izquierda,
+  .columna-derecha {
+    display: grid;
+    min-height: 0;
+    gap: 12px;
+  }
+
+  .columna-izquierda {
+    grid-template-rows: minmax(0, 1fr) clamp(244px, 34vh, 300px);
+  }
+
+  .columna-derecha {
+    grid-template-rows: minmax(0, 0.15fr) minmax(0, 0.7fr) minmax(0, 0.15fr);
+  }
+
+  /* La zona de operaciones es un único panel continuo en escritorio. */
+  .zona-operaciones {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    min-height: 0;
+    padding: 0.75rem 0.9rem 0.85rem;
+    overflow: hidden;
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    background: linear-gradient(165deg, rgba(20, 28, 48, 0.92), rgba(8, 12, 22, 0.94));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  }
+
+  #panel-cientifica,
+  #panel-cas {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  #panel-cientifica {
+    flex: 0 0 auto;
+    min-height: 0;
+    order: 0;
+    padding: 0;
+    gap: 2px;
+  }
+
+  #panel-cientifica .pantalla-expresion {
+    min-height: 34px;
+    padding: 0.25rem 0;
+    border: 0;
+    border-bottom: 1px solid rgba(32, 221, 240, 0.28);
+    border-radius: 0;
+    background: transparent;
+    font-size: 1.05rem;
+  }
+
+  #panel-cientifica .formula-vista-compacta {
+    height: auto;
+    min-height: 1.8rem;
+    margin-top: 0;
+    padding: 0.15rem 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    overflow: hidden;
+  }
+
+  #panel-cientifica .pantalla-resultado {
+    height: auto;
+    min-height: 30px;
+    padding: 0.1rem 0 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    font-size: 1.25rem;
+    white-space: nowrap;
+  }
+
+  /* CAS compacto: título y selector arriba; expresión y valores debajo. */
+  #panel-cas {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
+    gap: 0.3rem 0.5rem;
+    flex: 1 1 auto;
+    min-height: 0;
+    order: 0;
+    padding: 0.45rem 0 0;
+    overflow: hidden;
+  }
+
+  #panel-cas > h2 {
+    grid-column: 1;
+    align-self: center;
+    margin: 0;
+    font-size: 0.82rem;
+    letter-spacing: 0.14em;
+  }
+
+  .panel-cas .formulario {
+    display: contents;
+  }
+
+  .panel-cas .formulario > .campo:nth-child(1) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .panel-cas .formulario > .campo:nth-child(2),
+  .panel-cas .formulario > .campo:nth-child(4),
+  .panel-cas .formulario > #vista-expresion-cas {
+    grid-column: 1 / -1;
+  }
+
+  .panel-cas .formulario > #vista-expresion-cas {
+    min-height: 1.4rem;
+    margin: 0;
+    padding: 0.1rem 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    font-size: 0.92rem;
+  }
+
+  /* El botón Calcular sigue existiendo para móvil y envío implícito, pero no se muestra. */
+  .panel-cas .formulario > button {
+    display: none;
+  }
+
+  .panel-cas .campo {
+    gap: 0;
+  }
+
+  .panel-cas .campo label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .panel-cas .campo input {
+    min-height: 32px;
+    padding: 0.25rem 0;
+    border: 0;
+    border-bottom: 1px solid rgba(96, 165, 250, 0.2);
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .panel-cas .formulario > .campo:nth-child(2) input {
+    font-size: 1.05rem;
+  }
+
+  .panel-cas .campo:nth-child(1) select {
+    width: 12.5rem;
+    min-width: 10.5rem;
+    max-width: 12.5rem;
+    min-height: 30px;
+    padding: 0.2rem 0.5rem;
+    border: 1px solid rgba(96, 165, 250, 0.18);
+    border-radius: 8px;
+    background: rgba(6, 10, 20, 0.55);
+  }
+
+  #panel-cas > #detalle,
+  #panel-cas > #resultado,
+  #panel-cas > #error,
+  #panel-cas > #avisos {
+    grid-column: 1 / -1;
+  }
+
+  #panel-cas > #detalle {
+    margin: 0.1rem 0 0;
+    font-size: 0.72rem;
+  }
+
+  #panel-cas > #resultado {
+    min-height: 2.2rem;
+    max-height: 5.5rem;
+    padding: 0.15rem 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    font-size: 1.15rem;
+    font-weight: 600;
+    overflow-y: auto;
+  }
+
+  #panel-cas > #resultado.ok {
+    color: var(--ok);
+  }
+
+  #panel-cas > #resultado.fail {
+    color: var(--error);
+  }
+
+  #panel-cas > #error,
+  #panel-cas > #avisos {
+    margin: 0;
+    font-size: 0.72rem;
+  }
+
+  /* La verificación se conserva en el DOM y en móvil; en escritorio no se muestra. */
+  .panel-cas .verificacion {
+    display: none;
+  }
+
+  #panel-teclado-numerico {
+    order: 0;
+    min-height: 0;
+    flex-direction: column;
+    gap: 6px;
+    padding: 0.45rem;
+  }
+
+  .teclado-modo {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 4px;
+  }
+
+  .teclado-modo-boton {
+    min-height: 24px;
+    padding: 0 0.55rem;
+    border: 1px solid var(--borde);
+    border-radius: 999px;
+    background: rgba(9, 14, 26, 0.9);
+    color: var(--texto-suave);
+    font-size: 0.7rem;
+    font-weight: 600;
+  }
+
+  .teclado-modo-boton.activo {
+    border-color: rgba(32, 221, 240, 0.55);
+    background: linear-gradient(135deg, rgba(32, 221, 240, 0.18), rgba(145, 75, 255, 0.18));
+    color: #e2fbff;
+  }
+
+  #teclado-numerico {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .teclado-escritorio-matematico {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 0.28rem;
+    min-height: 0;
+  }
+
+  .teclado-categorias-escritorio {
+    flex: 0 0 auto;
+    margin: 0;
+    gap: 0.22rem;
+  }
+
+  .teclado-categorias-escritorio .categoria {
+    min-height: 22px;
+    padding: 0.08rem 0.42rem;
+    font-size: 0.68rem;
+  }
+
+  .teclado-escritorio-matematico .teclado-grupo {
+    flex: 0 0 auto;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 0.22rem;
+  }
+
+  .teclado-escritorio-matematico .teclado-grupo button {
+    min-height: 30px;
+    padding: 0.15rem 0.1rem;
     font-size: 0.8rem;
   }
 
-  .tablero {
-    height: 300px;
+  .teclado-escritorio-matematico .teclado-grupo button.funcion {
+    font-size: 0.76rem;
   }
 
-  .historial-cabecera-panel {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.5rem;
-  }
-
-  .historial-contador {
-    align-self: flex-start;
-  }
-
-  .historial-lista {
-    max-height: 280px;
-  }
-
-  .historial-acciones button {
+  .teclado-nucleo-matematico {
     flex: 1 1 auto;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    gap: 0.25rem;
+    min-height: 0;
   }
 
-  .formula-vista,
-  .resultado,
-  .historial-expresion,
-  .historial-resultado {
-    font-size: 0.95rem;
+  .teclado-nucleo-matematico button {
+    min-height: 0;
+    padding: 0;
+    font-size: clamp(0.82rem, 1.15vw, 1.05rem);
+  }
+
+  .teclado-nucleo-matematico button.calcular {
+    grid-column: auto;
+    font-size: 1.05rem;
+  }
+
+  #panel-expresion-grafica {
+    min-height: 0;
+    order: 0;
+  }
+
+  #panel-grafica {
+    flex: none;
+    min-height: 0;
+    order: 0;
+  }
+
+  #panel-contextual {
+    min-height: 0;
+    max-height: none;
+    order: 0;
+  }
+
+  /* En escritorio el formulario de puntos cabe en una sola línea para que
+     «Borrar» y las coordenadas no queden ocultos en paneles bajos. */
+  #panel-contextual .formulario-punto {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  #panel-contextual .formulario-punto input {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  #panel-contextual .formulario-punto button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  #panel-cientifica #vista-expresion-cientifica {
+    display: block;
+  }
+
+  #vista-expresion-grafica {
+    display: block;
+  }
+
+  .nav-inferior {
+    display: none;
+  }
+
+  .teclado-grupo {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+
+  #vista-teclado,
+  #vista-historial {
+    height: 100%;
+    overflow-y: auto;
+  }
+
+  .panel-teclado {
+    max-width: 860px;
+  }
+}
+
+@media (max-width: 1023px) {
+  /* El teclado matemático de escritorio nunca debe aparecer en móvil. */
+  .teclado-escritorio-matematico {
+    display: none !important;
+  }
+
+  #panel-cientifica #vista-expresion-cientifica {
+    display: none;
+  }
+
+  #vista-expresion-grafica {
+    display: none;
+  }
+
+  .panel-funcion {
+    padding: 0.45rem 0.55rem;
+  }
+
+  /* Áreas táctiles cómodas en pantallas pequeñas. */
+  .boton-compacto,
+  .boton-graficar,
+  .historial-acciones button {
+    min-height: 44px;
+  }
+
+  .categoria {
+    min-height: 40px;
+  }
+
+  .teclado-grupo button,
+  .teclado-nucleo button {
+    min-height: 44px;
+  }
+
+  /* Los controles de JSXGraph son diminutos y casi invisibles sobre el fondo
+     oscuro; se amplían y se aclaran solo en móvil. */
+  #tablero-grafica .JXG_navigation {
+    color: #9fc6ff !important;
+    font-size: 20px !important;
+    line-height: 1 !important;
+    background: rgba(5, 10, 20, 0.72) !important;
+    border-radius: 8px;
+  }
+
+  #tablero-grafica .JXG_navigation_button {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    min-height: 44px;
+    padding: 10px 8px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto;
   }
 }

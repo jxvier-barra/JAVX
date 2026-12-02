@@ -246,6 +246,12 @@ class Parser {
     }
   }
 
+  iniciaFactorImplicito() {
+    const token = this.actual();
+    if (token.tipo === 'identificador') return true;
+    return token.tipo === 'operador' && token.valor === '(';
+  }
+
   parsear() {
     if (this.actual().tipo === 'fin') {
       throw new Error('Escribe una expresión antes de calcular.');
@@ -281,6 +287,8 @@ class Parser {
           throw new Error('División por cero.');
         }
         valor /= divisor;
+      } else if (this.iniciaFactorImplicito()) {
+        valor *= this.unario();
       } else {
         return valor;
       }
